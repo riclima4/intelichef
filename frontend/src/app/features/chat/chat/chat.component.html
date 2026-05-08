@@ -1,0 +1,293 @@
+<div class="h-screen flex bg-surface-950 overflow-hidden font-outfit text-main">
+
+  <!-- Sidebar (Left) -->
+  <aside 
+    [class.w-72]="!isSidebarCollapsed()" 
+    [class.w-20]="isSidebarCollapsed()"
+    class="border-r border-main bg-surface-900/50 backdrop-blur-xl flex flex-col hidden md:flex transition-all duration-300 ease-in-out relative"
+  >
+    <!-- Sidebar Header -->
+    <div class="p-4 border-b border-main flex flex-col h-16 justify-center">
+      <div class="flex items-center" [class.justify-center]="isSidebarCollapsed()">
+        <app-logo [class.scale-75]="isSidebarCollapsed()" class="transition-transform duration-300"></app-logo>
+      </div>
+    </div>
+
+    <div class="p-4 flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <button (click)="toggleTheme()"
+          class="flex items-center justify-center gap-2 px-3 py-2 bg-surface-hover hover:bg-surface-800 rounded-lg text-secondary hover:text-main text-xs font-medium transition-all duration-200 cursor-pointer overflow-hidden"
+          [title]="currentTheme() === 'dark' ? 'Light Mode' : 'Dark Mode'">
+          <mat-icon class="text-sm">{{ currentTheme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          <span [class.hidden]="isSidebarCollapsed()">{{ currentTheme() === 'dark' ? 'Light Mode' : 'Dark Mode' }}</span>
+        </button>
+
+        <button (click)="logout()" 
+          class="flex items-center justify-center gap-2 px-3 py-2 bg-surface-hover hover:bg-surface-800 rounded-lg text-secondary hover:text-main text-xs font-medium transition-all duration-200 cursor-pointer overflow-hidden"
+          title="Sign out">
+          <mat-icon class="text-sm">logout</mat-icon>
+          <span [class.hidden]="isSidebarCollapsed()">Sign Out</span>
+        </button>
+      </div>
+
+      <button (click)="createNewChat()"
+        class="w-full flex items-center justify-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-400 border border-brand-400/20 rounded-lg text-white text-sm font-semibold transition-all duration-200 shadow-lg shadow-brand-500/20 cursor-pointer overflow-hidden"
+        title="New Chat">
+        <mat-icon class="text-sm">add</mat-icon>
+        <span [class.hidden]="isSidebarCollapsed()">New Chat</span>
+      </button>
+    </div>
+
+      <div class="flex-1 overflow-y-auto py-2 px-0 space-y-1 mt-4 no-scrollbar">
+        @for (conv of conversations(); track conv.id) {
+        <div class="relative group">
+          <button (click)="selectConversation(conv.id)" [class.bg-surface-800]="activeId() === conv.id"
+            [class.text-main]="activeId() === conv.id" [class.text-secondary]="activeId() !== conv.id"
+            class="w-full text-left px-3 py-2.5 rounded-lg transition-all duration-200 hover:bg-surface-hover flex flex-col gap-0.5 cursor-pointer">
+            <div class="flex items-center gap-3 overflow-hidden">
+              <mat-icon class="text-sm flex-shrink-0">chat_bubble_outline</mat-icon>
+              <span [class.hidden]="isSidebarCollapsed()" class="text-sm font-medium truncate leading-tight">
+                {{ conv.title || 'Untitled Session' }}
+              </span>
+            </div>
+            @if (!isSidebarCollapsed()) {
+              <span class="text-[11px] opacity-50 truncate pl-7">
+                {{ conv.lastMessage || 'No messages' }}
+              </span>
+            }
+          </button>
+
+            <!-- Delete Button -->
+            @if (!isSidebarCollapsed()) {
+              <button 
+                (click)="deleteConversation($event, conv.id)"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
+                title="Delete conversation"
+              >
+                <mat-icon class="text-base">delete_outline</mat-icon>
+              </button>
+            }
+          </div>
+      }
+
+      @if (conversations().length === 0 && !isSidebarCollapsed()) {
+      <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
+        <mat-icon class="text-muted mb-2 scale-150">chat_bubble_outline</mat-icon>
+        <p class="text-xs text-muted font-medium italic">No conversations yet</p>
+      </div>
+      }
+    </div>
+
+    <!-- User Section -->
+    <div class="p-4 border-t border-main">
+      <div class="flex items-center gap-3 overflow-hidden" [class.justify-center]="isSidebarCollapsed()">
+        <div
+          class="w-8 h-8 flex-shrink-0 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white text-xs font-bold shadow-inner">
+          {{ (userName()?.user_metadata?.['full_name'] || 'G')[0].toUpperCase() }}
+        </div>
+        <div [class.hidden]="isSidebarCollapsed()" class="flex flex-col min-w-0">
+          <span class="text-xs font-bold text-main truncate">
+            {{ userName()?.user_metadata?.['full_name'] || 'Guest' }}
+          </span>
+          <span class="text-[10px] text-muted font-medium">Free Access</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="flex-1 flex flex-col relative bg-surface-950 transition-colors duration-300">
+
+    <!-- No Conversations Landing Page -->
+    @if (conversations().length === 0) {
+    <div class="flex-1 flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-700">
+      <div class="relative mb-10">
+        <div class="absolute inset-0 bg-brand-500/20 blur-3xl rounded-full scale-150 animate-pulse"></div>
+        <div
+          class="relative w-32 h-32 bg-surface-900 border border-main rounded-[40px] flex items-center justify-center shadow-2xl overflow-hidden">
+          <img src="assets/remy.png" alt="Remy" class="w-24 h-24 object-contain">
+        </div>
+      </div>
+
+      <h1 class="text-5xl font-black text-main mb-4 tracking-tight">
+        Master Your <span class="text-brand-500">Kitchen</span>
+      </h1>
+      <p class="text-secondary max-w-lg text-lg mb-10 leading-relaxed font-light">
+        Welcome to IntelliChef. Your personal AI recipe expert.
+        Ready to turn those ingredients in your fridge into a masterpiece?
+      </p>
+
+      <button (click)="createNewChat()"
+        class="flex items-center gap-3 px-8 py-4 bg-brand-500 hover:bg-brand-400 text-white rounded-2xl font-bold text-lg transition-all duration-300 shadow-2xl shadow-brand-500/40 hover:-translate-y-1 cursor-pointer">
+        <mat-icon>auto_awesome</mat-icon>
+        Start Your First Session
+      </button>
+
+      <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+        <div class="p-6 bg-surface-900 border border-main rounded-2xl text-center shadow-sm">
+          <mat-icon class="text-brand-500 mb-3">menu_book</mat-icon>
+          <h3 class="text-sm font-bold text-main mb-1">6,000+ Recipes</h3>
+          <p class="text-[11px] text-secondary">Trained on professional cookbooks</p>
+        </div>
+        <div class="p-6 bg-surface-900 border border-main rounded-2xl text-center shadow-sm">
+          <mat-icon class="text-brand-500 mb-3">speed</mat-icon>
+          <h3 class="text-sm font-bold text-main mb-1">Instant Answers</h3>
+          <p class="text-[11px] text-secondary">Detailed instructions in seconds</p>
+        </div>
+        <div class="p-6 bg-surface-900 border border-main rounded-2xl text-center shadow-sm">
+          <mat-icon class="text-brand-500 mb-3">restaurant</mat-icon>
+          <h3 class="text-sm font-bold text-main mb-1">Ingredient Search</h3>
+          <p class="text-[11px] text-secondary">Find recipes based on what you have</p>
+        </div>
+      </div>
+    </div>
+    } @else {
+    <!-- Active Chat View -->
+    <div class="flex-1 flex flex-col h-full overflow-hidden">
+
+      <!-- Chat Header -->
+      <header
+        class="h-16 flex items-center justify-between px-6 border-b border-main bg-surface-950/80 backdrop-blur-md z-10">
+        <div class="flex items-center gap-4">
+          <button (click)="toggleSidebar()" class="p-2 text-secondary hover:text-main transition-colors cursor-pointer rounded-lg hover:bg-surface-hover">
+            <mat-icon>{{ isSidebarCollapsed() ? 'menu_open' : 'menu' }}</mat-icon>
+          </button>
+          <div class="flex flex-col">
+            <h2 class="text-sm font-black text-main leading-tight tracking-tight">
+              {{ conversations().find(c => c.id === activeId())?.title || 'New Chat' }}
+            </h2>
+            <span class="text-[9px] text-brand-500 font-black uppercase tracking-[0.2em]">Chef Intelligence v1.2</span>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <div class="flex -space-x-1.5 mr-4 hidden sm:flex">
+            <div class="w-7 h-7 rounded-full border-2 border-surface-950 bg-surface-800 flex items-center justify-center text-[9px] text-main font-bold shadow-sm">R</div>
+            <div class="w-7 h-7 rounded-full border-2 border-surface-950 bg-brand-500 flex items-center justify-center text-[9px] text-white font-bold shadow-sm">AI</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Messages Area -->
+      <div #messagesContainer class="flex-1 overflow-y-auto px-4 py-8 scroll-smooth no-scrollbar bg-surface-950/50">
+        <div class="max-w-3xl mx-auto space-y-8">
+          
+          @if (messages().length === 0) {
+            <div class="flex flex-col items-center justify-center py-24 text-center opacity-30">
+              <div class="w-20 h-20 bg-surface-900 rounded-3xl flex items-center justify-center border border-main mb-6 shadow-xl">
+                <mat-icon class="text-4xl h-auto w-auto text-brand-500">restaurant_menu</mat-icon>
+              </div>
+              <p class="text-xl font-black text-main mb-2">The kitchen is prepped.</p>
+              <p class="text-sm text-secondary font-medium">Ready for your first masterpiece?</p>
+            </div>
+          }
+
+          @for (msg of messages(); track msg.id) {
+            <div class="flex animate-in fade-in slide-in-from-bottom-4 duration-500" [class]="msg.role === 'user' ? 'justify-end' : 'justify-start'">
+              <div class="flex gap-4 max-w-[85%] sm:max-w-[75%]">
+                
+                @if (msg.role === 'assistant') {
+                  <div class="w-8 h-8 rounded-xl bg-surface-800 border border-main flex-shrink-0 flex items-center justify-center shadow-lg mt-1 overflow-hidden">
+                    <img src="assets/remy.png" alt="Remy" class="w-6 h-6 object-contain">
+                  </div>
+                }
+
+                <div class="flex flex-col gap-1.5" [class]="msg.role === 'user' ? 'items-end' : 'items-start'">
+                  <div
+                    class="px-5 py-3.5 rounded-2xl text-sm leading-relaxed shadow-sm"
+                    [class]="msg.role === 'user'
+                      ? 'bg-brand-500 text-white font-medium rounded-tr-sm shadow-lg shadow-brand-500/10'
+                      : 'bg-surface-800/80 backdrop-blur-md text-main border border-main rounded-tl-sm'"
+                  >
+                    {{ msg.content }}
+
+                    <!-- Structured Recipe Card -->
+                    @if (msg.metadata) {
+                      <div class="mt-4 p-5 bg-surface-900/80 border border-main rounded-2xl space-y-4 shadow-inner">
+                        <div class="flex items-center justify-between border-b border-main/50 pb-3">
+                          <h4 class="font-black text-main text-base tracking-tight">{{ msg.metadata.title }}</h4>
+                          @if (msg.metadata.cook_time) {
+                            <div class="flex items-center gap-1.5 text-[10px] bg-brand-500/20 text-brand-400 px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+                              <mat-icon class="text-[10px] h-3 w-3">schedule</mat-icon>
+                              {{ msg.metadata.cook_time }}
+                            </div>
+                          }
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-5">
+                          <div class="space-y-2">
+                            <h5 class="text-[10px] font-black text-brand-500 uppercase tracking-[0.2em]">Ingredients</h5>
+                            <ul class="text-xs text-secondary space-y-1.5">
+                              @for (item of msg.metadata.ingredients; track item) {
+                                <li class="flex items-start gap-3">
+                                  <span class="w-1.5 h-1.5 rounded-full bg-brand-500 mt-1.5 shadow-sm shadow-brand-500/50"></span>
+                                  <span class="font-medium">{{ item }}</span>
+                                </li>
+                              }
+                            </ul>
+                          </div>
+
+                          <div class="space-y-2">
+                            <h5 class="text-[10px] font-black text-brand-500 uppercase tracking-[0.2em]">Instructions</h5>
+                            <div class="space-y-3">
+                              @for (step of msg.metadata.instructions; track step; let i = $index) {
+                                <div class="flex gap-3">
+                                  <span class="flex-shrink-0 w-5 h-5 rounded-lg bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-[10px] font-black text-brand-500">{{ i + 1 }}</span>
+                                  <p class="text-xs text-secondary leading-relaxed font-medium">{{ step }}</p>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                @if (msg.role === 'user') {
+                  <div class="w-8 h-8 rounded-xl bg-surface-800 border border-main flex-shrink-0 flex items-center justify-center text-[10px] font-black text-main shadow-lg mt-1">
+                    {{ (userName()?.user_metadata?.['full_name'] || 'U')[0].toUpperCase() }}
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (isLoading()) {
+          <div class="flex justify-start">
+            <div class="flex gap-3">
+              <div
+                class="w-7 h-7 rounded-lg bg-surface-800 border border-main flex items-center justify-center shadow-md overflow-hidden">
+                <img src="assets/remy.png" alt="Remy" class="w-6 h-6 object-contain">
+              </div>
+              <div
+                class="px-4 py-1 bg-surface-800/40 border border-main rounded-2xl rounded-tl-sm flex items-center min-w-[120px]">
+                <ng-lottie [options]="lottieOptions" height="40px" width="100px"></ng-lottie>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Input Bar Area -->
+      <div class="p-4 border-t border-main">
+        <div class="max-w-3xl mx-auto">
+          <form (ngSubmit)="sendMessage()" class="relative">
+            <input id="chat-input" type="text" [(ngModel)]="inputMessage" name="message"
+              placeholder="Ask for a recipe or cooking tip..." autocomplete="off"
+              class="w-full pl-5 pr-14 py-3.5 bg-surface-800/50 backdrop-blur-xl border border-main rounded-2xl text-main text-sm placeholder-muted focus:outline-none focus:border-brand-500/50 focus:ring-4 focus:ring-brand-500/10 transition-all duration-300" />
+            <button id="chat-send" type="submit" [disabled]="!inputMessage.trim() || isLoading()"
+              class="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-brand-500 hover:bg-brand-400 disabled:opacity-20 disabled:hover:bg-brand-500 text-white rounded-xl shadow-lg shadow-brand-500/20 transition-all duration-300 flex items-center justify-center cursor-pointer">
+              <mat-icon class="text-sm">send</mat-icon>
+            </button>
+          </form>
+          <div class="mt-3 flex items-center justify-center gap-4">
+            <p class="text-[9px] text-muted font-bold uppercase tracking-[0.2em]">IntelliChef AI Engine v1.2</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+  </main>
+</div>

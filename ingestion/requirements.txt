@@ -1,0 +1,24 @@
+# =============================================================================
+# IntelliChef Ingestion — Python Dependencies
+# =============================================================================
+
+# PDF Extraction
+PyPDF2>=3.0.0
+pymupdf>=1.24.0
+
+# LangChain for processing
+langchain>=0.3.0
+langchain-text-splitters>=0.3.0
+
+# Embeddings
+sentence-transformers>=3.0.0
+
+# Vector Database
+qdrant-client>=1.12.0
+
+# Environment & Utils
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+
+# Testing
+pytest>=8.3.0

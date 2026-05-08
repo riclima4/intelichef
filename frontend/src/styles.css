@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* ============================================================
+   IntelliChef — Global Design Tokens & Styles
+   ============================================================ */
+
+:root {
+  --color-surface-950: #0a0a0f;
+  --color-surface-900: #12121a;
+  --color-surface-800: #1a1a26;
+  --color-surface-700: #252534;
+  --color-surface-600: #3a3a4e;
+  --text-main: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #52525b;
+  --border-main: rgba(255, 255, 255, 0.05);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+}
+
+:root.light {
+  --color-surface-950: #f8fafc;
+  --color-surface-900: #ffffff;
+  --color-surface-800: #f1f5f9;
+  --color-surface-700: #e2e8f0;
+  --color-surface-600: #cbd5e1;
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border-main: rgba(0, 0, 0, 0.05);
+  --bg-hover: rgba(0, 0, 0, 0.03);
+}
+
+@theme {
+  /* Brand palette */
+  --color-brand-50: #fef7ee;
+  --color-brand-100: #fdedd3;
+  --color-brand-200: #f9d7a5;
+  --color-brand-300: #f5b96d;
+  --color-brand-400: #f09333;
+  --color-brand-500: #ec7a12;
+  --color-brand-600: #dd6008;
+  --color-brand-700: #b74809;
+  --color-brand-800: #92390f;
+  --color-brand-900: #773110;
+
+  /* Surface palette - Bound to CSS variables for theming */
+  --color-surface-950: var(--color-surface-950);
+  --color-surface-900: var(--color-surface-900);
+  --color-surface-800: var(--color-surface-800);
+  --color-surface-700: var(--color-surface-700);
+  --color-surface-600: var(--color-surface-600);
+
+  /* Font family */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: 'Outfit', sans-serif;
+}
+
+/* Base Styles */
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-950);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.text-main { color: var(--text-main); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.border-main { border-color: var(--border-main); }
+.bg-surface-hover:hover { background-color: var(--bg-hover); }
+
+.font-outfit {
+  font-family: var(--font-outfit);
+}
+
+/* Material Icon Utilities */
+.mat-icon {
+  display: inline-flex !important;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
