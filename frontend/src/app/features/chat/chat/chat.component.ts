@@ -1,6 +1,6 @@
 import { Component, inject, signal, ViewChild, ElementRef, AfterViewChecked, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ChatService, ChatMessage } from '../../../core/services/chat.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LogoComponent } from '../../../shared/components/logo/logo.component';
@@ -11,7 +11,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [FormsModule, LogoComponent, MatIconModule, LottieComponent],
+  imports: [FormsModule, LogoComponent, MatIconModule, LottieComponent, RouterLink],
   templateUrl: './chat.component.html',
 })
 export class ChatComponent implements AfterViewChecked {

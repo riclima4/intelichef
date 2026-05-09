@@ -8,6 +8,9 @@ from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from dotenv import load_dotenv
 
+from src.loaders.db_loader import DBLoader
+from src.transformers.recipe_cleaner import RecipeCleaner
+
 load_dotenv()
 
 class IngestionPipeline:
@@ -16,12 +19,14 @@ class IngestionPipeline:
         self.qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333")
         self.qdrant_api_key = os.getenv("QDRANT_API_KEY")
         self.collection_name = os.getenv("QDRANT_COLLECTION_NAME", "recipes")
+        self.database_url = os.getenv("DATABASE_URL")
         self.model_name = os.getenv("EMBEDDING_MODEL_NAME", "all-MiniLM-L6-v2")
         self.input_dir = Path(os.getenv("PDF_INPUT_DIR", "./data/recipes"))
         
         # Initialize clients
         self.model = SentenceTransformer(self.model_name)
         self.qdrant = QdrantClient(url=self.qdrant_url, api_key=self.qdrant_api_key)
+        self.db_loader = DBLoader(self.database_url) if self.database_url else None
         
         self.text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=1500,
@@ -72,7 +77,7 @@ class IngestionPipeline:
                 )
             )
 
-    def run(self):
+    async def run(self):
         """Run the full ingestion pipeline."""
         if not self.input_dir.exists():
             print(f"Input directory {self.input_dir} not found. Creating it...")
@@ -92,16 +97,29 @@ class IngestionPipeline:
         for pdf_path in pdf_files:
             print(f"Processing {pdf_path.name}...")
             text = self.extract_text_from_pdf(pdf_path)
-            text = self.clean_text(text) # Clean the text
+            text = self.clean_text(text) 
             chunks = self.split_into_chunks(text)
             
             all_chunks.extend(chunks)
             for chunk in chunks:
-                metadata.append({
+                chunk_metadata = {
                     "source": pdf_path.name, 
                     "text": chunk,
                     "preview": chunk[:100].replace("\n", " ") + "..." 
-                })
+                }
+                metadata.append(chunk_metadata)
+                
+                # Optional: Load cleaned recipe data into SQL DB if DBLoader is available
+                if self.db_loader:
+                    # Basic extraction for DB (first line as title)
+                    title = chunk.split('\n')[0][:100]
+                    await self.db_loader.load({
+                        "title": title,
+                        "description": f"Extracted from {pdf_path.name}",
+                        "instructions": chunk,
+                        "cooking_time": "N/A",
+                        "servings": 4
+                    })
 
         if not all_chunks:
             print("No text extracted from PDFs.")
@@ -117,7 +135,7 @@ class IngestionPipeline:
             collection_name=self.collection_name,
             vectors=embeddings,
             payload=metadata,
-            ids=None  # Automatically generate UUIDs
+            ids=None 
         )
 
         print("✅ Ingestion complete.")

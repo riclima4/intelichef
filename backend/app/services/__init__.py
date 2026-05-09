@@ -1,2 +1,5 @@
 # Business logic services
-# TODO: Implement service modules (recipe_service.py, ai_service.py, search_service.py)
+from app.services.recipe_service import RecipeService
+from app.services.ai_service import AIService
+
+__all__ = ["RecipeService", "AIService"]

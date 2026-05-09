@@ -1,2 +1,4 @@
 # Data source extractors
-# TODO: Implement extractors (recipe_api_extractor.py, web_scraper.py, etc.)
+from ingestion.src.extractors.recipe_api_extractor import RecipeAPIExtractor
+
+__all__ = ["RecipeAPIExtractor"]

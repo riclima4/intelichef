@@ -8,6 +8,7 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import asyncio
 from src.pipeline import IngestionPipeline
 
 def main():
@@ -17,7 +18,7 @@ def main():
 
     try:
         pipeline = IngestionPipeline()
-        pipeline.run()
+        asyncio.run(pipeline.run())
     except Exception as e:
         print(f"❌ Pipeline failed: {str(e)}")
         sys.exit(1)

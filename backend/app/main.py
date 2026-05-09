@@ -29,7 +29,10 @@ async def health_check():
     return {"status": "healthy"}
 
 
-from app.routers import chat
+from app.routers import chat, recipes, users, meal_plans
 
 # Include routers
 app.include_router(chat.router)
+app.include_router(recipes.router)
+app.include_router(users.router)
+app.include_router(meal_plans.router)

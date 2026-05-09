@@ -27,6 +27,12 @@ export const routes: Routes = [
       import('./features/chat/chat/chat.component').then((m) => m.ChatComponent),
   },
   {
+    path: 'meal-planner',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/meal-planner/meal-planner.component').then((m) => m.MealPlannerComponent),
+  },
+  {
     path: '**',
     redirectTo: 'chat',
   },
