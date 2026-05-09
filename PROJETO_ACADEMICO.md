@@ -56,10 +56,3 @@ Uma aplicação web em **Angular 19** que fornece:
 | **Contextos Específicos** | Exclusivamente focado em Gastronomia e Planeamento de Refeições. |
 | **Dados Não Estruturados** | Leitura de PDFs e processamento de texto bruto de livros de cozinha. |
 | **Dados Estruturados** | Integração com PostgreSQL e metadados de receitas via API. |
-
----
-
-## 🚀 Roteiro Futuro
-- **Suporte Multi-modal**: Geração de receitas a partir de imagens.
-- **Integração de Voz**: Assistência culinária mãos-livres.
-- **RAG Personalizado**: Ponderação dos resultados de pesquisa com base nas restrições dietéticas do utilizador armazenadas na base de dados.
