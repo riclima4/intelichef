@@ -19,7 +19,7 @@ build/
 node_modules/
 frontend/dist/
 frontend/.angular/
-
+.claude
 # IDE
 .idea/
 .vscode/
